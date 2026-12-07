@@ -22,51 +22,52 @@ developers. Questions unrelated to YDB are outside their scope.
 
 ## Installation
 
-### Local install (from cloned repo)
+### Install with the Skills CLI
+
+With Node.js 22.20 or later, run this from your project to install the table
+skill and its baseline for Codex:
+
+```bash
+npx skills add ydb-platform/ydb-ai-skills --skill ydb-core --skill ydb-table --agent codex --yes
+```
+
+The [Skills CLI](https://github.com/vercel-labs/skills) installs both skills into
+`.agents/skills/` in your project. Select both explicitly because the CLI
+does not run our installer, which adds `ydb-core` automatically. Omit
+`--skill`, `--agent`, and `--yes` to choose skills and agents interactively.
+
+### Install from a GitHub clone
+
+Run these commands from the project where you want to use the skills. Clone
+the repository from GitHub, then run its installer without changing directories:
 
 ```bash
 git clone https://github.com/ydb-platform/ydb-ai-skills.git
-cd ydb-ai-skills
-
-# Auto-detect agents in current project
-./install.sh --detect
-
-# Install for specific agent
-./install.sh --agent=claude
-
-# Install only ydb-table (ydb-core auto-included as baseline)
-./install.sh --agent=claude --skills=ydb-table
-
-# Install only ydb-table without the baseline
-./install.sh --agent=claude --skills=ydb-table --no-core
-
-# Install only the standalone documentation lookup skill
-./install.sh --agent=claude --skills=ydb-docs --no-core
-
-# Install search guidance (ydb-core auto-included)
-./install.sh --agent=codex --skills=ydb-search
-
-# Dry run — see what would be done
-./install.sh --agent=claude --dry-run
+bash ydb-ai-skills/install.sh --agent=codex --skills=ydb-table --copy
 ```
 
-### Remote install
+This installs `ydb-table` and its baseline `ydb-core` into `.agents/skills/` in
+your project. Replace `codex` with your agent's name. With `--copy`, the installed
+skills do not depend on the clone. To keep the clone outside your project, pass
+the path to its `install.sh` instead. Use `--project=PATH` to target a different
+project.
 
 ```bash
-# Auto-detect agents
-curl -fsSL https://ai.ydb.sh | bash
+# Detect configured agents and install all skills for them
+bash ydb-ai-skills/install.sh --detect --copy
 
-# Specific agent
-curl -fsSL https://ai.ydb.sh | bash -s -- --agent=cursor
+# Install for multiple agents
+bash ydb-ai-skills/install.sh --agent=claude,cursor --copy
 
-# Multiple agents
-curl -fsSL https://ai.ydb.sh | bash -s -- --agent=claude,copilot,gemini
+# Install only the standalone documentation lookup skill
+bash ydb-ai-skills/install.sh --agent=claude --skills=ydb-docs --no-core --copy
 
-# Global (user-level)
-curl -fsSL https://ai.ydb.sh | bash -s -- --agent=claude --global
+# Install globally for a supported agent
+bash ydb-ai-skills/install.sh --agent=claude --global --copy
 
-# All options
-curl -fsSL https://ai.ydb.sh | bash -s -- --help
+# Preview an installation or list all options
+bash ydb-ai-skills/install.sh --agent=claude --dry-run --copy
+bash ydb-ai-skills/install.sh --help
 ```
 
 ### Supported Agents

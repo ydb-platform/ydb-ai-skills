@@ -80,12 +80,6 @@ Examples:
   # Install only ydb-table without ydb-core
   $(basename "$0") --all --skills=ydb-table --no-core
 
-  # Remote install (auto-detect agents)
-  curl -fsSL https://ai.ydb.sh | sh
-
-  # Remote install with specific agent
-  curl -fsSL https://ai.ydb.sh | sh -s -- --agent=claude
-
 EOF
 }
 
