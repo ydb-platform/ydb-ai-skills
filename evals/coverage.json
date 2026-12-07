@@ -158,7 +158,8 @@
       "weight": 2,
       "cases": [
         "ydb-table:query-parameters-declare",
-        "ydb-table:query-parameters-cli-declare"
+        "ydb-table:query-parameters-cli-declare",
+        "ydb-table:js-query-bind-values-and-sort"
       ]
     },
     {

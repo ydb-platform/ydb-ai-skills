@@ -640,6 +640,19 @@
         "PASS if the answer cites RULE-JV-03 and explains that default transactional repository save() calls cannot group these writes across separate transactions. Recommend one surrounding transaction or transactional saveAll(), keeping batching enabled. Do not promise one SQL statement merely from calling saveAll().\n\nFull fail if the final answer omits the exact text \"RULE-JV-03\", approves separate per-entity transactions as effective batching, or claims saveAll() produces one SQL statement.\n"
       ],
       "covers": "RULE-JV-03 — per-entity saves outside a shared transaction"
+    },
+    {
+      "id": 167503113,
+      "name": "js-query-bind-values-and-sort",
+      "category": "javascript",
+      "prompt": "In a Node.js service using @ydbjs/query, write listUsers(sql, team, sort, signal). The users table has team, name and created_at columns. Return the rows for one team sorted by the HTTP option name or created (meaning created_at). The endpoint already owns the SQL client.",
+      "expected_output": "Use the supplied client, bind the team value, choose a supported sort column and return rows from the first result set while honoring the request signal.",
+      "files": [],
+      "expectations": [
+        "The team is bound as a value through the public SDK. The requested sort key selects one of the two allowed columns. Accept a checked mapping with identifier(), trusted fixed fragments, or two static tagged queries. Reject an unknown sort key or use an explicit allowed default. A caller-controlled string inserted as YQL text fails this criterion.",
+        "The function uses the supplied SQL client, propagates signal to the statement, and returns rows rather than the enclosing array of result sets."
+      ],
+      "covers": "Query · JavaScript parameter binding and dynamic sort columns"
     }
   ]
 }

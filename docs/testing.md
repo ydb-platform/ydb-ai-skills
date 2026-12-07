@@ -11,11 +11,11 @@ semantics.
 
 | Run | Solver context | What it checks |
 | --- | --- | --- |
-| Preloaded matrix, `promptfooconfig.yaml` | Skill instructions and resources embedded in the prompt | Response quality on 70 text/planning scenarios; no tool execution |
-| Bare comparison, `promptfooconfig.bare.yaml` | No preloaded skill material | A separate baseline for those same 70 scenarios |
+| Preloaded matrix, `promptfooconfig.yaml` | Skill instructions and resources embedded in the prompt | Response quality on 71 text/planning scenarios; no tool execution |
+| Bare comparison, `promptfooconfig.bare.yaml` | No preloaded skill material | A separate baseline for those same 71 scenarios |
 | Selector matrix, `promptfooconfig.routing.yaml` | Skill descriptions only | Which single primary skill the model selects |
 | Claude runtime, `promptfooconfig.agent.yaml` | Installed packages in an isolated temporary workspace | Actual Skill-tool selection and runtime-specific outcome checks |
-| Offline Codex, `promptfooconfig.codex.yaml` | Installed packages in an isolated temporary workspace | 70 text/planning scenarios, with local skill reads and no network |
+| Offline Codex, `promptfooconfig.codex.yaml` | Installed packages in an isolated temporary workspace | 71 text/planning scenarios, with local skill reads and no network |
 | Online Codex, `promptfooconfig.codex-online.yaml` | Installed packages with network retrieval enabled | The one live documentation-verification scenario |
 
 The preloaded matrix is a useful upper-bound experiment, not a substitute for
@@ -206,7 +206,7 @@ npx promptfoo@latest view
 
 Both HTTP matrices and offline Codex explicitly exclude
 `ydb-docs:verify-source-chain`, which needs live retrieval tools. The loader
-prints the excluded case; a 70-case result is not coverage of all 71 scenarios.
+prints the excluded case; a 71-case result is not coverage of all 72 scenarios.
 The opt-in online profile below runs the remaining case from the same canonical
 JSON, without a duplicate test definition.
 
@@ -243,7 +243,7 @@ npm run test:tools
 npm run test:adapters
 ```
 
-The offline Codex config runs 70 canonical response-quality scenarios with separate Codex
+The offline Codex config runs 71 canonical response-quality scenarios with separate Codex
 app-server solver and judge sessions using the same authentication route. With the
 local CLI configured for a personal login and no API-key override, it uses
 that account; it does not silently fall back to an OpenRouter or another API

@@ -148,6 +148,9 @@ _messages: &messages
       --- ydb-table / rules / cpp.md ---
       {{ ydb_table_rules_cpp }}
 
+      --- ydb-table / embed / javascript.md ---
+      {{ ydb_table_refs_javascript }}
+
       --- ydb-table / embed / python.md ---
       {{ ydb_table_refs_python }}
 
@@ -339,6 +342,7 @@ defaultTest:
     ydb_table_rules_go: file://skills/ydb-table/rules/embed/go.md
     ydb_table_refs_cpp: file://skills/ydb-table/references/embed/cpp.md
     ydb_table_rules_cpp: file://skills/ydb-table/rules/embed/cpp.md
+    ydb_table_refs_javascript: file://skills/ydb-table/references/embed/javascript.md
     ydb_table_refs_python: file://skills/ydb-table/references/embed/python.md
     ydb_table_rules_python: file://skills/ydb-table/rules/embed/python.md
   # Hard pre-filter: any output that came back as the defensive
