@@ -98,11 +98,8 @@ import landing from "./landing.html";
 
 function landingPage(ref: string): Response {
   const version = ref === DEFAULT_REF ? "latest" : ref;
-  const versionPath = ref === DEFAULT_REF ? "" : `/${ref}`;
 
-  const html = landing
-    .replaceAll("{{version}}", version)
-    .replaceAll("{{versionPath}}", versionPath);
+  const html = landing.replaceAll("{{version}}", version);
 
   return new Response(html, {
     status: 200,
