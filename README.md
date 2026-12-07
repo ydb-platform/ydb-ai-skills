@@ -167,8 +167,8 @@ They consume the selected account's model allowance. The preloaded multi-model
 API matrix remains an explicit alternative with its own API credentials and
 grading configuration.
 
-There are 71 quality scenarios and 56 activation cases. The offline Codex and
-HTTP matrix profiles run 70 quality scenarios and explicitly exclude the one
+There are 72 quality scenarios and 56 activation cases. The offline Codex and
+HTTP matrix profiles run 71 quality scenarios and explicitly exclude the one
 requiring live source retrieval; the opt-in online Codex profile runs that case.
 CLI scenarios check proposed workflows and commands, without a database or CLI
 execution. These runs do not certify a live YDB integration.
