@@ -22,6 +22,22 @@ developers. Questions unrelated to YDB are outside their scope.
 
 ## Installation
 
+### Install with the Skills CLI
+
+With Node.js 22.20 or later, run this from your project to install the table
+skill and its baseline for Codex:
+
+```bash
+npx skills add ydb-platform/ydb-ai-skills --skill ydb-core --skill ydb-table --agent codex --yes
+```
+
+The [Skills CLI](https://github.com/vercel-labs/skills) installs both skills into
+`.agents/skills/` in your project. Select both explicitly because the CLI
+does not run our installer, which adds `ydb-core` automatically. Omit
+`--skill`, `--agent`, and `--yes` to choose skills and agents interactively.
+
+### Install from a GitHub clone
+
 Run these commands from the project where you want to use the skills. Clone
 the repository from GitHub, then run its installer without changing directories:
 
