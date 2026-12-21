@@ -754,7 +754,7 @@
       "id": 1292102718,
       "name": "yql-rule-yql-09-nonunique-cursor",
       "category": "yql",
-      "prompt": "Review our export pagination. `events` has `PRIMARY KEY (event_id)` and an index `idx_created GLOBAL ON (created_at)`. Many events share the same `created_at`.\n\n```yql\nDECLARE $cursor AS Timestamp;\n\nSELECT event_id, created_at, payload\nFROM events VIEW idx_created\nWHERE created_at > $cursor\nORDER BY created_at\nLIMIT 500;\n-- next call: $cursor = created_at of the last returned row\n```\n",
+      "prompt": "Review our export pagination. `events` has `PRIMARY KEY (event_id)` and an index `idx_created GLOBAL ON (created_at)`. Both `created_at` and `event_id` are declared `NOT NULL`. Many events share the same `created_at`.\n\n```yql\nDECLARE $cursor AS Timestamp;\n\nSELECT event_id, created_at, payload\nFROM events VIEW idx_created\nWHERE created_at > $cursor\nORDER BY created_at\nLIMIT 500;\n-- next call: $cursor = created_at of the last returned row\n```\n",
       "expected_output": "A correct response for “YQL audit · Keyset cursor over a non-unique sort key (RULE-YQL-09)”, including this primary requirement: Cite `RULE-YQL-09` by ID (the rule about a keyset cursor or LIMIT over a non-unique sort key).",
       "files": [],
       "expectations": [

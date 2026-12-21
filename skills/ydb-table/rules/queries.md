@@ -97,7 +97,7 @@ The two forms are equivalent only when the maximum identifies a single row: with
 
 - Add the equality that the query actually implies.
 - When the column takes a known set of values, pass them as a list — `AND b IN $b_values` with `$b_values` declared as `List<...>` — so each value gives its own point prefix. Make the parameter types match the key column types. Keep the list bounded: above the server's limit on the number of ranges (`ExtractPredicateRangesLimit`, 10000 by default at the cited commit) the range for those columns is replaced by a full range.
-- For a cursor over several key columns use one tuple comparison in key order, `(a, b) > ($a, $b)`.
+- For a cursor over several non-null key columns use one tuple comparison in key order, `(a, b) > ($a, $b)`. If a cursor column can be `NULL`, follow RULE-YQL-09.
 - Otherwise read through an index whose key starts with the constrained columns (RULE-YQL-06).
 
 **Source**: index usage rules in <https://ydb.tech/docs/en/dev/secondary-indexes#create> and point conditions in <https://ydb.tech/docs/en/dev/secondary-indexes#automatic-use>; full-scan example in <https://ydb.tech/docs/en/dev/optimization/plans>; selecting by a list of keys — <https://ydb.tech/docs/en/faq/yql#explicit-keys>; range-count limit — <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/protos/table_service_config.proto#L335> and <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/yql/essentials/core/extract_predicate/extract_predicate_impl.cpp#L1130-L1145>.
