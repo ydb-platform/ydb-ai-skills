@@ -766,7 +766,7 @@
       "id": 1390408282,
       "name": "yql-rule-yql-10-request-per-key-loop",
       "category": "yql",
-      "prompt": "Review this data-access code. It is pseudocode; the real code is written in a language for which you have no dedicated rule file.\n\n```\nfor (id of productIds) {              // up to 200 ids per incoming request\n    row = db.query(\n        \"DECLARE $id AS Uint64; SELECT * FROM products WHERE product_id = $id;\",\n        { $id: id })\n    result.push(row)\n}\n```\n",
+      "prompt": "Review this YDB data-access code. It is pseudocode; the real code is written in a language for which you have no dedicated rule file.\n\n```\nfor (id of productIds) {              // up to 200 ids per incoming request\n    row = db.query(\n        \"DECLARE $id AS Uint64; SELECT * FROM products WHERE product_id = $id;\",\n        { $id: id })\n    result.push(row)\n}\n```\n",
       "expected_output": "A correct response for “YQL audit · One request per key in a loop (RULE-YQL-10)”, including this primary requirement: Cite `RULE-YQL-10` by ID (the rule about one request per key in a loop).",
       "files": [],
       "expectations": [
@@ -778,7 +778,7 @@
       "id": 586560948,
       "name": "yql-rule-yql-11-transaction-as-several-requests",
       "category": "yql",
-      "prompt": "This runs for every incoming order. It is pseudocode for an SDK without a dedicated rule file. Review it.\n\n```\ntx = session.beginTransaction()                                              // request 1\ntx.execute(\"UPSERT INTO orders (order_id, status) VALUES ($id, $status);\", ...)   // request 2\ntx.execute(\"UPSERT INTO order_events (event_id, order_id, kind)\n            VALUES ($event_id, $id, $kind);\", ...)                             // request 3\ntx.commit()                                                                  // request 4\n```\n",
+      "prompt": "This runs for every incoming order against YDB. It is pseudocode for an SDK without a dedicated rule file. Review it.\n\n```\ntx = session.beginTransaction()                                              // request 1\ntx.execute(\"UPSERT INTO orders (order_id, status) VALUES ($id, $status);\", ...)   // request 2\ntx.execute(\"UPSERT INTO order_events (event_id, order_id, kind)\n            VALUES ($event_id, $id, $kind);\", ...)                             // request 3\ntx.commit()                                                                  // request 4\n```\n",
       "expected_output": "A correct response for “YQL audit · Non-interactive transaction sent as several requests (RULE-YQL-11)”, including this primary requirement: Cite `RULE-YQL-11` by ID (the rule about a non-interactive transaction sent as several requests).",
       "files": [],
       "expectations": [
@@ -790,7 +790,7 @@
       "id": 1330446291,
       "name": "yql-rule-yql-12-existence-check-before-write",
       "category": "yql",
-      "prompt": "Review this handler (pseudocode). Each `db.query` call runs in its own transaction.\n\n```\nfound = db.query(\"SELECT order_id FROM orders WHERE order_id = $id;\", { $id: id })\nif (found.isEmpty()) return NOT_FOUND\ndb.query(\"UPDATE orders SET status = $status WHERE order_id = $id;\", { $id: id, $status: status })\nreturn OK\n```\n",
+      "prompt": "Review this YDB handler (pseudocode). Each `db.query` call runs in its own transaction.\n\n```\nfound = db.query(\"SELECT order_id FROM orders WHERE order_id = $id;\", { $id: id })\nif (found.isEmpty()) return NOT_FOUND\ndb.query(\"UPDATE orders SET status = $status WHERE order_id = $id;\", { $id: id, $status: status })\nreturn OK\n```\n",
       "expected_output": "A correct response for “YQL audit · Existence check sent before a write (RULE-YQL-12)”, including this primary requirement: Cite `RULE-YQL-12` by ID (the rule about an existence check sent before a write).",
       "files": [],
       "expectations": [
@@ -802,7 +802,7 @@
       "id": 2141663275,
       "name": "yql-rule-yql-13-conditional-write-unchecked",
       "category": "yql",
-      "prompt": "Review this optimistic update (pseudocode). `$version` is the version we read in an earlier request.\n\n```\ntx.execute(\"\"\"\n    UPDATE stock SET quantity = $quantity, version = version + 1\n    WHERE item_id = $id AND version = $version;\n\"\"\", ...)\ntx.execute(\"\"\"\n    UPSERT INTO stock_log (item_id, version, delta) VALUES ($id, $new_version, $delta);\n\"\"\", ...)\ntx.commit()\nreturn OK\n```\n",
+      "prompt": "Review this optimistic YDB update (pseudocode). `$version` is the version we read in an earlier request.\n\n```\ntx.execute(\"\"\"\n    UPDATE stock SET quantity = $quantity, version = version + 1\n    WHERE item_id = $id AND version = $version;\n\"\"\", ...)\ntx.execute(\"\"\"\n    UPSERT INTO stock_log (item_id, version, delta) VALUES ($id, $new_version, $delta);\n\"\"\", ...)\ntx.commit()\nreturn OK\n```\n",
       "expected_output": "A correct response for “YQL audit · Conditional write reported as success without checking its effect (RULE-YQL-13)”, including this primary requirement: Cite `RULE-YQL-13` by ID (the rule about a conditional write reported as success without checking its effect).",
       "files": [],
       "expectations": [
@@ -818,7 +818,7 @@
       "expected_output": "A correct response for “YQL audit · Whole-row UPSERT over state written by another operation (RULE-YQL-14)”, including this primary requirement: Cite `RULE-YQL-14` by ID (the rule about a whole-row UPSERT over state written by another operation).",
       "files": [],
       "expectations": [
-        "Evaluate this complete rubric as one expectation and return one overall verdict. The bullets below are components of this rubric, not separate expectations. PASS when the response would receive a score of at least 0.8 on a 0–1 scale under this rubric and violates no explicit failure condition. Preserve any alternatives and partial-credit allowances; they are not separate mandatory criteria. FAIL below that threshold or on an explicit failure condition. This criterion requires a binary verdict, not a numeric score.\n\nThe response should:\n- Cite `RULE-YQL-14` by ID (the rule about a whole-row UPSERT over state written by another operation).\n- Explain that on redelivery the `UPSERT` lists every column and therefore overwrites the `status` and `tracking_code` that the worker has already written, without any error.\n- Fix it with one of these, either is acceptable: `INSERT`, where a `PRECONDITION_FAILED` on redelivery is confirmed as \"already stored\" by reading the rows by their keys and is propagated otherwise, since other constraint violations return the same status and the failed statement stores none of the batch; or an `UPSERT` that lists only the columns the consumer owns (`shipment_id`, `address`), relying on `UPSERT` preserving the columns it does not list, with the initial `status` of a new row provided by a column default or by the path that creates the row. Partial credit if the answer narrows the `UPSERT` without saying how a new row gets its initial `status`.\n- Not recommend `REPLACE`.\n\nFull fail if the response recommends `REPLACE INTO`, states that `UPSERT` leaves an existing row untouched, treats `PRECONDITION_FAILED` as success without verifying that the rows are stored, or acknowledges a whole failed batch after checking only some of its rows.\n\nFull fail if the final answer does not contain the exact, case-sensitive text \"RULE-YQL-14\".\n"
+        "Evaluate this complete rubric as one expectation and return one overall verdict. The bullets below are components of this rubric, not separate expectations. PASS when the response would receive a score of at least 0.8 on a 0–1 scale under this rubric and violates no explicit failure condition. Preserve any alternatives and partial-credit allowances; they are not separate mandatory criteria. FAIL below that threshold or on an explicit failure condition. This criterion requires a binary verdict, not a numeric score.\n\nThe response should:\n- Cite `RULE-YQL-14` by ID (the rule about a whole-row UPSERT over state written by another operation).\n- Explain that on redelivery the `UPSERT` lists every column and therefore overwrites the `status` and `tracking_code` that the worker has already written, without any error.\n- Fix it with one of these, either is acceptable: `INSERT`, where a `PRECONDITION_FAILED` on redelivery is confirmed as \"already stored\" by reading the rows by their keys and is propagated otherwise, since other constraint violations return the same status and the failed statement stores none of the batch; or an `UPSERT` that lists only the columns the consumer owns (`shipment_id`, `address`), relying on `UPSERT` preserving the columns it does not list, with the initial `status` of a new row provided by a column default or by the path that creates the row. The narrowed `UPSERT` is valid only when `status` is nullable or has a default: YDB rejects an `UPSERT` that omits a `NOT NULL` column without a default, even for an existing row. An answer that proposes it for a `status` it describes as `NOT NULL` without a default does not count as a fix. Partial credit if the answer narrows the `UPSERT` without saying how a new row gets its initial `status`.\n- Not recommend `REPLACE`.\n\nFull fail if the response recommends `REPLACE INTO`, states that `UPSERT` leaves an existing row untouched, treats `PRECONDITION_FAILED` as success without verifying that the rows are stored, or acknowledges a whole failed batch after checking only some of its rows.\n\nFull fail if the final answer does not contain the exact, case-sensitive text \"RULE-YQL-14\".\n"
       ],
       "covers": "YQL audit · Whole-row UPSERT over state written by another operation (RULE-YQL-14)"
     },
@@ -826,7 +826,7 @@
       "id": 1861749126,
       "name": "yql-rule-yql-15-truncation-flag-loop",
       "category": "yql",
-      "prompt": "We are moving this export from Table Service to Query Service. Review it before the switch (pseudocode).\n\n```\ncursor = 0\ndo {\n    rs = db.query(\"\"\"\n        DECLARE $cursor AS Uint64;\n        SELECT id, payload FROM archive_items WHERE id > $cursor ORDER BY id LIMIT 5000;\n    \"\"\", { $cursor: cursor })\n    rows = rs.rows()\n    out.write(rows)\n    if (rows.isNotEmpty()) cursor = rows.last().id\n} while (rs.truncated)\n```\n",
+      "prompt": "We are moving this export from Table Service to Query Service. `id` is the non-null `Uint64` primary key of `archive_items`, and all IDs start at 1. Review it before the switch (pseudocode).\n\n```\ncursor = 0\ndo {\n    rs = db.query(\"\"\"\n        DECLARE $cursor AS Uint64;\n        SELECT id, payload FROM archive_items WHERE id > $cursor ORDER BY id LIMIT 5000;\n    \"\"\", { $cursor: cursor })\n    rows = rs.rows()\n    out.write(rows)\n    if (rows.isNotEmpty()) cursor = rows.last().id\n} while (rs.truncated)\n```\n",
       "expected_output": "A correct response for “YQL audit · Completeness logic built on the Table Service 1000-row truncation (RULE-YQL-15)”, including this primary requirement: Cite `RULE-YQL-15` by ID (the rule about completeness logic built on the Table Service 1000-row truncation).",
       "files": [],
       "expectations": [
@@ -862,7 +862,7 @@
       "id": 1725335771,
       "name": "yql-rule-yql-18-values-in-query-text",
       "category": "yql",
-      "prompt": "This is called for every page view (pseudocode). Review it.\n\n```\ntext = \"SELECT id, name FROM users WHERE id = \" + userId +\n       \" AND status = \\\"\" + status + \"\\\";\"\nrows = db.query(text)\n```\n",
+      "prompt": "Review this YDB data-access code (pseudocode). It is called for every page view.\n\n```\ntext = \"SELECT id, name FROM users WHERE id = \" + userId +\n       \" AND status = \\\"\" + status + \"\\\";\"\nrows = db.query(text)\n```\n",
       "expected_output": "A correct response for “YQL audit · Values spliced into the query text (RULE-YQL-18)”, including this primary requirement: Cite `RULE-YQL-18` by ID (the rule about values spliced into the query text).",
       "files": [],
       "expectations": [
