@@ -130,6 +130,12 @@ _messages: &messages
       --- ydb-table / references / cli.md ---
       {{ ydb_table_refs_cli }}
 
+      --- ydb-table / references / query-plans.md ---
+      {{ ydb_table_refs_query_plans }}
+
+      --- ydb-table / rules / queries.md ---
+      {{ ydb_table_rules_queries }}
+
       --- ydb-table / embed / java.md ---
       {{ ydb_table_refs_java }}
 
@@ -336,6 +342,8 @@ defaultTest:
     ydb_table_refs_working_with_data: file://skills/ydb-table/references/working-with-data.md
     ydb_table_refs_query_parameters: file://skills/ydb-table/references/query-parameters.md
     ydb_table_refs_cli: file://skills/ydb-table/references/cli.md
+    ydb_table_refs_query_plans: file://skills/ydb-table/references/query-plans.md
+    ydb_table_rules_queries: file://skills/ydb-table/rules/queries.md
     ydb_table_refs_java: file://skills/ydb-table/references/embed/java.md
     ydb_table_rules_java: file://skills/ydb-table/rules/embed/java.md
     ydb_table_refs_go: file://skills/ydb-table/references/embed/go.md

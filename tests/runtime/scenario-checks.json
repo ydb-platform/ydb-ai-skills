@@ -594,5 +594,221 @@
         "metric": "exact-rule-id"
       }
     ]
+  },
+  "ydb-table:yql-rule-yql-01-filter-blocks-limit": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-01",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-02-mixed-order-directions": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-02",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-03-max-subquery-latest-row": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-03",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-04-skipped-key-column": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-04",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-05-optional-or-null-predicate": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-05",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-06-nonkey-predicate-full-scan": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-06",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-07-index-missing-filter-columns": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-07",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-08-sync-index-write-cost": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-08",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-09-nonunique-cursor": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-09",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-10-request-per-key-loop": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-10",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-11-transaction-as-several-requests": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-11",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-12-existence-check-before-write": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-12",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-13-conditional-write-unchecked": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-13",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-14-whole-row-upsert": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-14",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-15-truncation-flag-loop": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-15",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-16-named-expression-after-write": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-16",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-17-discard-select-result-index": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-17",
+        "metric": "exact-rule-id"
+      }
+    ]
+  },
+  "ydb-table:yql-rule-yql-18-values-in-query-text": {
+    "metric": "table-yql-audit",
+    "checks": {},
+    "additional_checks": [
+      {
+        "expectation": 0,
+        "type": "contains",
+        "value": "RULE-YQL-18",
+        "metric": "exact-rule-id"
+      }
+    ]
   }
 }

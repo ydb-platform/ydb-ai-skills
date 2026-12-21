@@ -73,7 +73,7 @@ skills/ydb-<surface>/
   SKILL.md
   references/    # language-agnostic positive patterns
     embed/       # language-specific positive SDK / driver patterns
-  rules/
+  rules/         # language-agnostic RULE-<PREFIX>-NN anti-patterns
     embed/       # language-specific RULE-<PREFIX>-NN anti-patterns
   evals/
     scenarios.json
@@ -132,6 +132,7 @@ Rule IDs have the shape `RULE-<PREFIX>-<NN>`. Prefixes are **not pre-allocated**
 | CGO | Go SDK core driver, balancing, and session-lifecycle anti-patterns | skills/ydb-core/rules/embed/go.md |
 | CPP | C++ SDK (`ydb-cpp-sdk`) — query/table clients, retry, transactions, parameterization | skills/ydb-table/rules/embed/cpp.md |
 | PY | Python SDK (`ydb`) — query parameters and vector encoding | skills/ydb-table/rules/embed/python.md |
+| YQL | Language-agnostic YQL query shape and data access — key ranges, `ORDER BY`/`LIMIT`, secondary indexes, request round trips, write statements | skills/ydb-table/rules/queries.md |
 
 ### Severity labels
 

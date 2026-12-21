@@ -262,6 +262,66 @@
       ]
     },
     {
+      "id": "table.yql-audit.read-path",
+      "skill": "ydb-table",
+      "weight": 3,
+      "cases": [
+        "ydb-table:yql-rule-yql-01-filter-blocks-limit",
+        "ydb-table:yql-rule-yql-02-mixed-order-directions",
+        "ydb-table:yql-rule-yql-03-max-subquery-latest-row",
+        "ydb-table:yql-rule-yql-04-skipped-key-column",
+        "ydb-table:yql-rule-yql-05-optional-or-null-predicate"
+      ]
+    },
+    {
+      "id": "table.yql-audit.indexes",
+      "skill": "ydb-table",
+      "weight": 3,
+      "cases": [
+        "ydb-table:yql-rule-yql-06-nonkey-predicate-full-scan",
+        "ydb-table:yql-rule-yql-07-index-missing-filter-columns",
+        "ydb-table:yql-rule-yql-08-sync-index-write-cost",
+        "ydb-table:yql-rule-yql-09-nonunique-cursor"
+      ]
+    },
+    {
+      "id": "table.yql-audit.round-trips",
+      "skill": "ydb-table",
+      "weight": 2,
+      "cases": [
+        "ydb-table:yql-rule-yql-10-request-per-key-loop",
+        "ydb-table:yql-rule-yql-11-transaction-as-several-requests",
+        "ydb-table:yql-rule-yql-12-existence-check-before-write"
+      ]
+    },
+    {
+      "id": "table.yql-audit.writes",
+      "skill": "ydb-table",
+      "weight": 3,
+      "cases": [
+        "ydb-table:yql-rule-yql-13-conditional-write-unchecked",
+        "ydb-table:yql-rule-yql-14-whole-row-upsert"
+      ]
+    },
+    {
+      "id": "table.yql-audit.service-differences",
+      "skill": "ydb-table",
+      "weight": 2,
+      "cases": [
+        "ydb-table:yql-rule-yql-15-truncation-flag-loop",
+        "ydb-table:yql-rule-yql-16-named-expression-after-write",
+        "ydb-table:yql-rule-yql-17-discard-select-result-index"
+      ]
+    },
+    {
+      "id": "table.yql-audit.parameters",
+      "skill": "ydb-table",
+      "weight": 2,
+      "cases": [
+        "ydb-table:yql-rule-yql-18-values-in-query-text"
+      ]
+    },
+    {
       "id": "search.fulltext-ranking",
       "skill": "ydb-search",
       "weight": 2,
