@@ -19,7 +19,7 @@ Replace the placeholder with the exact ID of the rule you apply. Do not list rul
 
 **Severity**: High
 
-**What to look for**: `SELECT ... WHERE <conditions on the leading primary-key columns> AND <condition on a column outside the key range> ORDER BY <key columns> LIMIT n`, typically `LIMIT 1` for "the latest row that satisfies X". In the plan: a `Limit` above a `Filter` above `TableRangeScan` or `TableFullScan`, and the read operator has no `ReadLimit` attribute. Judge by `ReadLimit` on the read operator itself: for a read through a secondary index a separate optimizer rule can place the limit below a filter. Not a finding when the filtered column is part of the key range, or when the key range is known to stay small.
+**What to look for**: `SELECT ... WHERE <conditions on the leading primary-key columns> AND <condition on a column outside the key range> ORDER BY <key columns> LIMIT n`, typically `LIMIT 1` for "the latest row that satisfies X". In the plan: a `Limit` above a `Filter` above `TableRangeScan` or `TableFullScan`, and the read operator has no `ReadLimit` attribute. Judge by `ReadLimit` on the read operator itself: for a read through a secondary index a separate optimizer rule can place the limit below the main-table lookup while keeping it above any remaining filter on the index rows. Not a finding when the filtered column is part of the key range, or when the key range is known to stay small.
 
 **Problem**: the optimizer copies `LIMIT` into a table read only when the limit sits directly on the read; an `OFFSET` and column-renaming wrappers may stand in between. A condition that cannot become part of the key range stays as a filter between the limit and a primary-key read, so the read is sent without a row limit and continues batch by batch until enough rows pass the filter or the range ends. The cost then depends on how many rows precede the first match, and in the worst case on the size of the whole range, not on `n`.
 
@@ -39,7 +39,7 @@ LIMIT 1;
 
 The fallback must return exactly what the original query returned; it changes cost, not semantics. Keep both queries in one transaction when the result feeds a write.
 
-**Source**: `KqpApplyLimitToReadTable` in <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/opt/physical/kqp_opt_phy_limit.cpp#L184-L279>; the read actor sends a row limit to the shard only when the read carries one — <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/runtime/kqp_read_actor.cpp#L908-L916> and <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/runtime/kqp_read_actor.cpp#L975-L979>; `ReadLimit` attribute — <https://ydb.tech/docs/en/yql/query_plans>.
+**Source**: `KqpApplyLimitToReadTable` in <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/opt/physical/kqp_opt_phy_limit.cpp#L184-L279>; the read actor sends a row limit to the shard only when the read carries one — <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/runtime/kqp_read_actor.cpp#L908-L916> and <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/runtime/kqp_read_actor.cpp#L975-L979>; `ReadLimit` attribute — <https://ydb.tech/docs/en/yql/query_plans>; the limit over a read through an index, `KqpRewriteTakeOverIndexRead` — <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/opt/logical/kqp_opt_log_indexes.cpp#L5229-L5317>.
 
 ### RULE-YQL-02: `ORDER BY ... LIMIT` that the key order cannot serve
 
@@ -89,7 +89,7 @@ The two forms are equivalent only when the maximum identifies a single row: with
 
 **Severity**: High
 
-**What to look for**: a composite primary key or index key `(a, b, c)` and a `WHERE` that constrains `a` and `c` but not `b`, or only non-leading columns; a range condition on one key column followed by separate conditions on later ones (`a > $x AND b > $y`). In the plan: `TableFullScan`, or `TableRangeScan` whose `ReadRange` shows `(-∞, +∞)` for the skipped column while the later condition appears in a `Filter`; for ranges computed from parameters, `ReadRangesKeys` that ends before the constrained column.
+**What to look for**: a composite primary key or index key `(a, b, c)` and a `WHERE` that constrains `a` and `c` but not `b`, or only non-leading columns; a range condition on one key column followed by separate conditions on later ones (`a > $x AND b > $y`). In the plan: `TableFullScan`, or `TableRangeScan` whose `ReadRange` shows `(-∞, +∞)` for the skipped column while the later condition appears in a `Filter`; for ranges computed at run time, `ReadRangesKeys` that ends before the constrained column.
 
 **Problem**: a read is a range over the key. A condition narrows that range only while every preceding key column is fixed by a point condition (`=`, `IN`, `IS NULL`); after the first unbound or range-bounded column, later conditions are applied as a filter to everything the range returns. The documentation states that for an index on `(a, b)`, `WHERE a > $var1 AND b > $var2` is equivalent to `WHERE a > $var1` in terms of applying the index, and that `WHERE b = $var1` cannot use it.
 
@@ -196,7 +196,9 @@ ALTER TABLE orders ALTER INDEX idx_customer SET (AUTO_PARTITIONING_BY_LOAD = ENA
 
 **Problem**: `LIMIT` cuts the result at a row count, not at the end of a group of equal values. A cursor that stores only the non-unique value and continues with `>` skips the remaining rows that share it; with `>=` it returns them again and stops advancing once a page is filled with equal values. `ORDER BY` applies only the criteria it lists, so nothing in the query fixes which of several equal rows comes first, and a different plan or index may return a different one.
 
-**Fix**: extend the sort key with columns that make it unique — normally the rest of the primary key — and compare the cursor as a tuple in key order:
+**Fix**: extend the sort key with columns that make it unique — normally the rest of the primary key. Use the tuple comparison below only when every cursor column is guaranteed non-null. A column, a key column included, can hold `NULL` unless it is declared `NOT NULL`, and the documentation warns that simple comparison operators then do not work correctly. If a cursor column can be `NULL`, write the condition with explicit `IS NULL` / `IS NOT NULL` expressions that follow the requested order.
+
+For non-null cursor columns, compare the cursor as a tuple in key order:
 
 ```yql
 SELECT * FROM events
@@ -207,7 +209,7 @@ LIMIT $page_size;
 
 The order of the fields in the tuple must match the key of the table or index being read. For `LIMIT 1`, add the tie-breaking columns to `ORDER BY`.
 
-**Source**: <https://ydb.tech/docs/en/dev/paging>; <https://ydb.tech/docs/en/yql/reference/syntax/select/order_by>.
+**Source**: <https://ydb.tech/docs/en/dev/paging>, including its warning about `NULL` values in key columns; <https://ydb.tech/docs/en/yql/reference/syntax/select/order_by>; the `NOT NULL` column option — <https://ydb.tech/docs/en/yql/reference/syntax/create_table/#column-options>.
 
 ### RULE-YQL-10: One request per key in a loop
 
@@ -226,9 +228,9 @@ SELECT * FROM orders
 WHERE order_id IN $ids;
 ```
 
-For a composite key use a list of tuples, `WHERE (key1, key2) IN $keys` with `$keys` declared as `List<Tuple<...>>`, or join with `AS_TABLE($rows)`. Make the parameter types match the key column types. Do not rely on the order of the result: match rows to inputs by key, and treat a missing key as an absent row. Skip the request when the list is empty, and split unbounded inputs into bounded chunks: the total size of parameter values is limited, and a very long list also runs into the range limit named in RULE-YQL-04.
+For a composite key use a list of tuples, `WHERE (key1, key2) IN $keys` with `$keys` declared as `List<Tuple<...>>`, or join with `AS_TABLE($rows)`. Make the parameter types match the key column types. Do not rely on the order of the result: match rows to inputs by key. Treat a missing key as an absent row only when the result is complete: through Table Service, `ExecuteDataQuery` cuts a result at its result-row limit (1000 by default) and still returns `SUCCESS` with the `truncated` flag set, so a key missing from a truncated result may exist (RULE-YQL-15). Keep each batch small enough that its rows fit that limit — one row per key for a full primary key — and fail on a truncated result. Skip the request when the list is empty, and split unbounded inputs into bounded chunks: the total size of parameter values is limited, and a very long list also runs into the range limit named in RULE-YQL-04.
 
-**Source**: <https://ydb.tech/docs/en/faq/yql#explicit-keys>, <https://ydb.tech/docs/en/faq/yql#key-pairs-in>, <https://ydb.tech/docs/en/faq/yql#transaction-queries>; <https://ydb.tech/docs/en/yql/reference/syntax/select/from_as_table>; parameter size limit — <https://ydb.tech/docs/en/concepts/limits-ydb#query>.
+**Source**: <https://ydb.tech/docs/en/faq/yql#explicit-keys>, <https://ydb.tech/docs/en/faq/yql#key-pairs-in>, <https://ydb.tech/docs/en/faq/yql#transaction-queries>; <https://ydb.tech/docs/en/yql/reference/syntax/select/from_as_table>; parameter size limit and the legacy result-row limit — <https://ydb.tech/docs/en/concepts/limits-ydb#query>.
 
 ### RULE-YQL-11: Non-interactive transaction sent as several requests
 
@@ -300,10 +302,10 @@ An empty result set means that the guard did not match: do not commit dependent 
 **Fix**: write only what this operation owns and make the intent explicit.
 
 - The row must be new: use `INSERT`. An existing key fails with `PRECONDITION_FAILED`. Other constraint violations return the same status, so confirm by reading the row by its key before treating the failure as "already created", and propagate it otherwise. The failure rejects the whole statement, including the rows of a batch that were new, so acknowledge a batch only when every row of it is confirmed as stored, and write the missing rows again otherwise.
-- The operation changes some fields: use `UPSERT` or `UPDATE` listing only those columns. For an existing row `UPSERT` preserves the columns it does not list; for a new row such a column gets its schema default, if it has one. A narrowed `UPSERT` therefore no longer supplies an explicit initial value: when the first write used to set one, such as an initial status, make sure that the column's `DEFAULT` provides it or that the row is created through a path that sets it. Do not switch to `REPLACE`, which resets unlisted columns to their default values.
+- The operation changes some fields: list only the columns it owns. Use a partial `UPSERT` only if each omitted non-key column is nullable or has a default. An `UPSERT` that omits a `NOT NULL` column without a default is rejected whether or not the row already exists, because the check compares the statement's columns with the table schema. For an existing row `UPSERT` preserves the columns it does not list; for a new row such a column gets its schema default, if it has one. A narrowed `UPSERT` therefore no longer supplies an explicit initial value: when the first write used to set one, such as an initial status, make sure that the column's `DEFAULT` provides it or that the row is created through a path that sets it. When a separate path creates the row, change only the owned columns with `UPDATE` and check its outcome (RULE-YQL-13). Do not switch to `REPLACE`, which resets unlisted columns to their default values.
 - The write depends on state read earlier: read and write in the same Serializable transaction, or keep an expected-version condition and check its outcome (RULE-YQL-13).
 
-**Source**: <https://ydb.tech/docs/en/yql/reference/syntax/upsert_into>, <https://ydb.tech/docs/en/yql/reference/syntax/replace_into>, <https://ydb.tech/docs/en/yql/reference/syntax/insert_into>; other causes of `PRECONDITION_FAILED` — <https://ydb.tech/docs/en/concepts/query_execution/secondary_indexes#unique>; unit test for `UPSERT` that omits a column with a default, on a new and on an existing row — <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/ut/scheme/kqp_default_expr_ut.cpp#L475-L487>.
+**Source**: <https://ydb.tech/docs/en/yql/reference/syntax/upsert_into>, <https://ydb.tech/docs/en/yql/reference/syntax/replace_into>, <https://ydb.tech/docs/en/yql/reference/syntax/insert_into>; other causes of `PRECONDITION_FAILED` — <https://ydb.tech/docs/en/concepts/query_execution/secondary_indexes#unique>; unit test for `UPSERT` that omits a column with a default, on a new and on an existing row — <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/ut/scheme/kqp_default_expr_ut.cpp#L475-L487>; the check that rejects a write without a `NOT NULL` column that has no default — <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/provider/yql_kikimr_type_ann.cpp#L1375-L1389>, and its unit test for `UPSERT` — <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/ut/opt/kqp_not_null_ut.cpp#L591-L623>; unit test for an `UPDATE` that leaves a `NOT NULL` column unchanged — <https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/ut/opt/kqp_not_null_ut.cpp#L33-L76>.
 
 ### RULE-YQL-15: Completeness logic built on the Table Service 1000-row truncation
 

@@ -12,7 +12,7 @@ Sources: <https://ydb.tech/docs/en/dev/optimization/plans>, <https://ydb.tech/do
 
 | Operator | Meaning |
 | --- | --- |
-| `TableFullScan` | Full table scan. Its resource consumption is proportional to the table size. |
+| `TableFullScan` | Full table scan: the key range of the read spans the whole table, and reading all of it costs in proportion to the table size. With `ReadLimit` the read can stop early, so check that attribute and the rows actually read before attributing table-size cost to it. |
 | `TableRangeScan` | Reading a table by a primary-key range. A read by a key prefix is a range scan as well. |
 | `TablePointLookup` | Reading by specific primary-key values, with all components of the key specified. |
 
@@ -26,11 +26,11 @@ Attributes of a read operator:
 | `Reverse` | `true` when the rows are read in descending key order. |
 | `ReadColumns` | The columns that are read. |
 
-When the range depends on query parameters, it is computed at run time. Instead of literal bounds the plan then names the key columns that take part in the range (`ReadRangesKeys`), and adds `ReadRangesExpectedSize` when the number of ranges is known in advance.
+A range bounded by query parameters can show the parameter names directly in `ReadRange`, as in `Key [$min_key, $max_key]`. When the ranges are computed at run time, the plan instead names the key columns that take part in them (`ReadRangesKeys`) and, when it is known, the expected maximum number of ranges (`ReadRangesExpectedSize`).
 
 In plans of Table Service data queries, `Limit (Limit: 1001)` and `ReadLimit: 1001` come from the 1000-row result limit of that API — the limit plus one row to detect truncation — and not from a `LIMIT` in the query text.
 
-Sources: <https://ydb.tech/docs/en/yql/query_plans>; attribute names in the plan serializer, [computed ranges](https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/opt/kqp_query_plan.cpp#L857-L870) and [read settings](https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/opt/kqp_query_plan.cpp#L2462-L2483); the result limit in the [default settings](https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/kqp_default_settings.txt#L56-L59), its [limit-plus-one rewrite](https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/provider/yql_kikimr_datasource.cpp#L1153-L1161) and <https://ydb.tech/docs/en/concepts/limits-ydb#query>.
+Sources: <https://ydb.tech/docs/en/yql/query_plans>; attribute names in the plan serializer, [computed ranges](https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/opt/kqp_query_plan.cpp#L857-L870) and [read settings](https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/opt/kqp_query_plan.cpp#L2462-L2483); unit tests for [a full scan that carries a row limit](https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/ut/opt/kqp_ne_ut.cpp#L2143-L2203) and for [parameter names in a range](https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/ut/query/kqp_explain_ut.cpp#L1703-L1735); the result limit in the [default settings](https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/kqp_default_settings.txt#L56-L59), its [limit-plus-one rewrite](https://github.com/ydb-platform/ydb/blob/8a226a6096db8d4eda8e6cfc3565e2cadc859d17/ydb/core/kqp/provider/yql_kikimr_datasource.cpp#L1153-L1161) and <https://ydb.tech/docs/en/concepts/limits-ydb#query>.
 
 ## Operators above the read
 
